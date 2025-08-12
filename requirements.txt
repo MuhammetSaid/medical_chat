@@ -1,0 +1,12 @@
+langchain 
+fastapi 
+python-dotenv
+sentence-transformers
+pypdf
+PyPDF2
+langchain-pinecone
+langchain-openai
+langchain-community
+langchain
+langgraph 
+langchain-chroma

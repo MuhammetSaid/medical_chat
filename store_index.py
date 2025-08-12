@@ -15,42 +15,45 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 os.environ["PINECONE_API_KEY"] = PINECONE_API_KEY
 os.environ["OPENAI_API_KEY"] = OPENAI_API_KEY
 
-extracted_data = load_pdf_files(data="C:\\Users\\muham\\Desktop\\Klasorler\\YapayZeka\\LangchainProjeler\\MedicalChatbot\\medical_chatbot\\test")
-text_chunks = text_split(extracted_data)
+
+def dosya():
+    extracted_data = load_pdf_files(data="C:\\Users\\muham\\Desktop\\Klasorler\\YapayZeka\\LangchainProjeler\\MedicalChatbot\\medical_chatbot\\test")
+    text_chunks = text_split(extracted_data)
+
+
+    json_data = json_load("C:\\Users\\muham\\Desktop\\Klasorler\\YapayZeka\\LangchainProjeler\\MedicalChatbot\\medical_chatbot\\data\\data.json")
+    json_document = json_data_to_document(json_data)
+    json_document_splitt = text_split(json_document)
+
 embeddings = download_embeddings()
 
-
-json_data = json_load("C:\\Users\\muham\\Desktop\\Klasorler\\YapayZeka\\LangchainProjeler\\MedicalChatbot\\medical_chatbot\\data\\data.json")
-json_document = json_data_to_document(json_data)
-json_document_splitt = text_split(json_document)
-
 # ______________________________________________ Pinecone VectörDB ______________________________________________
-# pinecone_api_key = PINECONE_API_KEY
-# pc = Pinecone(api_key=pinecone_api_key)
+pinecone_api_key = PINECONE_API_KEY
+pc = Pinecone(api_key=pinecone_api_key)
 
 index_name = "imam-test"
-# if not pc.has_index(index_name):
-#     pc.create_index(
-#         name= index_name,
-#         dimension=3072,
-#         metric="cosine",
-#         spec=ServerlessSpec(cloud="aws", region="us-east-1")
-#     )
+if not pc.has_index(index_name):
+    pc.create_index(
+        name= index_name,
+        dimension=3072,
+        metric="cosine",
+        spec=ServerlessSpec(cloud="aws", region="us-east-1")
+    )
 
-#     docSearch = PineconeVectorStore.from_documents(
-#         documents=json_document_splitt,
-#         embedding=embeddings,
-#         index_name=index_name
-#     )
-# index = pc.Index(index_name)
-
-def create_chroma_db():
-    docSearch = Chroma.from_documents(
+    docSearch = PineconeVectorStore.from_documents(
         documents=json_document_splitt,
         embedding=embeddings,
-        persist_directory=index_name
+        index_name=index_name
     )
-    return docSearch
+index = pc.Index(index_name)
+
+# def create_chroma_db():
+#     docSearch = Chroma.from_documents(
+#         documents=json_document_splitt,
+#         embedding=embeddings,
+#         persist_directory=index_name
+#     )
+#     return docSearch
 
 def add_document_to_index(index_name, embedding, content, metadata):
     eklenecek_dokuman = Document(
